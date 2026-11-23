@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portofolio | Depro Winoto - Web Developer &amp; IT Enthusiast</title>
+
+  <!-- 1. Memanggil Tailwind CSS via CDN (Tidak butuh file style.css lagi!) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 2. Konfigurasi Tailwind untuk mengaktifkan Dark Mode berbasis class 'dark' -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Font Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+  <!-- ================= 1. NAVBAR ================= -->
+  <header class="sticky top-0 z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#home" class="text-xl font-extrabold tracking-tight">
+        Depro<span class="text-blue-600 dark:text-blue-400">.dev</span>
+      </a>
+
+      <!-- Tombol Menu HP -->
+      <button id="menuToggle" class="md:hidden text-2xl focus:outline-none" aria-label="Buka Menu">☰</button>
+
+      <!-- Menu Navigasi Desktop -->
+      <nav id="navLinks" class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="#home" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Beranda</a>
+        <a href="#about" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Tentang</a>
+        <a href="#skills" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Keahlian</a>
+        <a href="#projects" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Proyek</a>
+        <a href="#contact" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Kontak</a>
+        <button id="themeToggle" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" title="Ganti Tema">🌙</button>
+      </nav>
+    </div>
+
+    <!-- Menu Dropdown khusus tampilan HP -->
+    <div id="mobileMenu" class="hidden md:hidden px-4 pb-4 space-y-2 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-sm font-semibold">
+      <a href="#home" class="block py-2 hover:text-blue-600">Beranda</a>
+      <a href="#about" class="block py-2 hover:text-blue-600">Tentang</a>
+      <a href="#skills" class="block py-2 hover:text-blue-600">Keahlian</a>
+      <a href="#projects" class="block py-2 hover:text-blue-600">Proyek</a>
+      <a href="#contact" class="block py-2 hover:text-blue-600">Kontak</a>
+    </div>
+  </header>
+
+  <!-- ================= 2. HERO SECTION ================= -->
+  <section id="home" class="py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-3 gap-10 items-center">
+      
+      <!-- Kolom Kiri (2/3 lebar di layar desktop) -->
+      <div class="md:col-span-2 space-y-5">
+        <span class="inline-block px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+          Open to Work &bull; Fresh Graduate IT
+        </span>
+
+        <h1 class="text-4xl md:text-5xl font-extrabold leading-tight">
+          Halo, Saya <span class="text-blue-600 dark:text-blue-400">Depro Winoto</span>
+        </h1>
+
+        <!-- Teks efek mengetik dari script.js -->
+        <h2 class="text-lg md:text-xl font-semibold text-slate-600 dark:text-slate-400 min-h-[2rem]">
+          Fokus di bidang <span id="typingText" class="text-slate-900 dark:text-white font-bold"></span><span class="text-blue-600 animate-pulse">|</span>
+        </h2>
+
+        <p class="text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+          Lulusan 2026 dari Teknik Informatika yang selalu mau belajar dan menambah pengalaman dalam membangun aplikasi web, machine learning, mengelola basis data, dan juga mempelajari solusi teknologi yang efektif dan mudah digunakan.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#projects" class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition shadow-sm">
+            Lihat Proyek Saya
+          </a>
+          <a href="#contact" class="px-6 py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-600 font-bold text-sm transition">
+            Hubungi Saya
+          </a>
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Kartu Profil (1/3 lebar di layar desktop) -->
+      <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 text-center shadow-sm">
+        <img
+          src="foto bacground merah.jpeg"
+          alt="Foto Profil Depro Winoto"
+          class="w-28 h-28 mx-auto mb-4 rounded-full object-cover border-4 border-blue-600/20 shadow-md"
+        />
+        <h3 class="text-xl font-bold">Depro Winoto</h3>
+        <p class="text-sm text-blue-600 dark:text-blue-400 font-semibold mt-1">Web Developer &amp; IT Enthusiast</p>
+        <span class="inline-block mt-4 px-3 py-1 rounded-lg text-xs bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+          📍 Kalimantan Tengah, Indonesia
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 3. ABOUT SECTION ================= -->
+  <section id="about" class="py-16 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center max-w-xl mx-auto mb-12">
+        <h2 class="text-3xl font-extrabold">Tentang Saya</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-2 text-sm">Latar belakang pendidikan, pengalaman, dan minat profesional saya.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+          <h3 class="text-lg font-bold mb-3">🎯 Profil Singkat</h3>
+          <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+            Sebagai Fresh Graduate di bidang IT, saya senang mempelajari teknologi dan memecahkan masalah. Saya terbiasa bekerja secara individu maupun di dalam tim, selalu berusaha beradaptasi, dan memiliki komitmen terhadap kualitas hasil kerja.
+          </p>
+        </div>
+
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
+          <h3 class="text-lg font-bold mb-3">🎓 Pendidikan &amp; Pengalaman</h3>
+          <ul class="space-y-4 text-sm">
+            <li class="border-l-2 border-blue-600 pl-3">
+              <strong class="block text-base">S1 Teknik Informatika</strong>
+              <span class="text-blue-600 dark:text-blue-400 font-semibold text-xs">Nama Universitas Palangka Raya(2022 - 2026)</span>
+              <p class="text-slate-600 dark:text-slate-400 mt-1">Fokus pada Pemrograman Web dan Machine Learning.</p>
+            </li>
+            <li class="border-l-2 border-blue-600 pl-3">
+              <strong class="block text-base">Magang</strong>
+              <span class="text-blue-600 dark:text-blue-400 font-semibold text-xs">Dinas Komunikasi, Informatika, Statistik dan Persandian Kabupaten Katingan</span>
+              <p class="text-slate-600 dark:text-slate-400 mt-1">Membantu membuat aplikasi Web Dinas Kasongan</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. SKILLS SECTION ================= -->
+  <section id="skills" class="py-16 bg-slate-100/70 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <h2 class="text-3xl font-extrabold">Keahlian Teknis</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-2 text-sm">Teknologi dan perangkat lunak yang saya kuasai.</p>
+      </div>
+
+      <!-- Tombol Filter Kategori Skill -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8" id="skillFilters">
+        <button data-category="all" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-blue-600 text-white transition">Semua</button>
+        <button data-category="backend" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-600 transition">Backend &amp; Database</button>
+        <button data-category="Machine Learning" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-600 transition">Machine Learning</button>
+        <button data-category="web" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-600 transition">Frontend &amp; Web</button>
+        <button data-category="tools" class="filter-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-blue-600 transition">IT Support &amp; Tools</button>
+      </div>
+
+      <!-- Wadah kosong yang akan diisi otomatis oleh script.js -->
+      <div id="skillsContainer" class="grid sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
+    </div>
+  </section>
+
+  <!-- ================= 5. PROJECTS SECTION ================= -->
+  <section id="projects" class="py-16 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <h2 class="text-3xl font-extrabold">Proyek Portofolio</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-2 text-sm">Aplikasi dan sistem yang pernah saya kerjakan selama kuliah maupun proyek mandiri.</p>
+      </div>
+
+      <!-- Wadah kosong yang akan diisi otomatis oleh script.js -->
+      <div id="projectsContainer" class="grid md:grid-cols-3 gap-6"></div>
+    </div>
+  </section>
+
+  <!-- ================= 6. CONTACT SECTION ================= -->
+  <section id="contact" class="py-16 bg-slate-100/70 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <h2 class="text-3xl font-extrabold">Hubungi Saya</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-2 text-sm">Silakan hubungi saya untuk peluang kerja sama, rekrutmen, atau diskusi proyek.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4 text-sm">
+          <div>
+            <strong class="block text-slate-900 dark:text-white">📧 Email</strong>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=deprowinoto3690@gmail.com" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">deprowinoto3690@gmail.com</a>
+          </div>
+          <div>
+            <strong class="block text-slate-900 dark:text-white">📱 WhatsApp</strong>
+            <a href="https://wa.me/6281351239506" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">081351239506</a>
+          </div>
+          <div>
+            <strong class="block text-slate-900 dark:text-white">💻 GitHub</strong>
+            <a href="https://github.com/dep1220" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">github.com/dep1220</a>
+          </div>
+          <div>
+            <strong class="block text-slate-900 dark:text-white">📍 Lokasi</strong>
+            <span class="text-slate-600 dark:text-slate-400">Kalimantan Tengah, Indonesia</span>
+          </div>
+        </div>
+
+        <form id="contactForm" class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4 text-sm">
+          <div>
+            <label for="senderName" class="block font-semibold mb-1">Nama</label>
+            <input type="text" id="senderName" placeholder="Masukkan nama Anda" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600" />
+          </div>
+          <div>
+            <label for="senderMessage" class="block font-semibold mb-1">Pesan</label>
+            <textarea id="senderMessage" rows="3" placeholder="Tulis pesan Anda..." required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600"></textarea>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition">
+            Kirim Pesan via WhatsApp
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. FOOTER ================= -->
+  <footer class="py-6 text-center text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">
+    &copy; <span id="currentYear"></span> Depro Winoto.
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
