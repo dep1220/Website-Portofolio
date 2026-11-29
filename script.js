@@ -115,25 +115,40 @@ filterButtons.forEach((btn) => {
 
 
 // ==========================================================================
-// 4. RENDER DAFTAR PROYEK
+// 4. KONEKSI DATABASE SUPABASE & RENDER PROYEK ONLINE
 // ==========================================================================
+const SUPABASE_URL = "https://aganhndbucbzenyjalqi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_iYE3xUJMji2oTWHgf-Tccw_PKFFGrUu";
+const SUPABASE_HEADERS = {
+  apikey: SUPABASE_KEY,
+  Authorization: `Bearer ${SUPABASE_KEY}`,
+  "Content-Type": "application/json"
+};
+
 const projectsContainer = document.getElementById("projectsContainer");
 
-function renderProjects() {
-  projectsContainer.innerHTML = projectsData
+function renderProjectCards(list) {
+  projectsContainer.innerHTML = list
     .map(
       (p) => `
-      <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between hover:-translate-y-1 transition">
+      <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between hover:-translate-y-1 transition relative group">
         <div>
-          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 mb-3">
-            ${p.tag}
-          </span>
+          <div class="flex justify-between items-start gap-2 mb-3">
+            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              ${p.tag}
+            </span>
+            ${
+              p.id
+                ? `<button onclick="deleteProject(${p.id})" title="Hapus Proyek (Admin)" class="opacity-0 group-hover:opacity-100 text-xs text-slate-400 hover:text-red-500 transition">🗑️</button>`
+                : ""
+            }
+          </div>
           <h3 class="text-lg font-bold mb-2">${p.title}</h3>
           <p class="text-slate-600 dark:text-slate-400 text-sm mb-4">${p.description}</p>
         </div>
         <div>
           <div class="flex flex-wrap gap-1.5 mb-4">
-            ${p.tech.map((t) => `<span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${t}</span>`).join("")}
+            ${(p.tech || []).map((t) => `<span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${t}</span>`).join("")}
           </div>
           <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">
             Lihat Detail &rarr;
@@ -143,6 +158,110 @@ function renderProjects() {
     `
     )
     .join("");
+}
+
+// Mengambil daftar proyek dari Supabase (fallback ke projectsData jika offline)
+async function loadProjects() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/projects?select=*&order=id.asc`, {
+      headers: SUPABASE_HEADERS
+    });
+    if (!res.ok) throw new Error("Gagal memuat dari Supabase");
+    const data = await res.json();
+    renderProjectCards(data.length > 0 ? data : projectsData);
+  } catch (err) {
+    renderProjectCards(projectsData);
+  }
+}
+
+// ==========================================================================
+// 4B. MODAL FORM TAMBAH & HAPUS PROYEK (DENGAN PIN ADMIN)
+// ==========================================================================
+const projectModal = document.getElementById("projectModal");
+const openModalBtn = document.getElementById("openModalBtn");
+const closeModalBtn = document.getElementById("closeModalBtn");
+const addProjectForm = document.getElementById("addProjectForm");
+const projStatus = document.getElementById("projStatus");
+
+openModalBtn.addEventListener("click", () => {
+  projectModal.classList.remove("hidden");
+  projectModal.classList.add("flex");
+});
+
+closeModalBtn.addEventListener("click", () => {
+  projectModal.classList.add("hidden");
+  projectModal.classList.remove("flex");
+  projStatus.classList.add("hidden");
+});
+
+addProjectForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const saveBtn = document.getElementById("saveProjBtn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Menyimpan...";
+  projStatus.classList.remove("hidden");
+  projStatus.className = "text-xs font-semibold text-center text-blue-600";
+  projStatus.textContent = "Mengirim data ke Supabase...";
+
+  const payload = {
+    p_pin: document.getElementById("projPin").value,
+    p_title: document.getElementById("projTitle").value.trim(),
+    p_tag: document.getElementById("projTag").value.trim(),
+    p_description: document.getElementById("projDesc").value.trim(),
+    p_tech: document
+      .getElementById("projTech")
+      .value.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    p_link: document.getElementById("projLink").value.trim()
+  };
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/add_project_with_pin`, {
+      method: "POST",
+      headers: SUPABASE_HEADERS,
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.message || "PIN salah atau gagal menyimpan");
+    }
+
+    projStatus.className = "text-xs font-semibold text-center text-green-600";
+    projStatus.textContent = "✅ Proyek berhasil ditambahkan!";
+    addProjectForm.reset();
+    await loadProjects();
+    setTimeout(() => closeModalBtn.click(), 900);
+  } catch (err) {
+    projStatus.className = "text-xs font-semibold text-center text-red-500";
+    projStatus.textContent = `❌ ${err.message}`;
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = "Simpan ke Database";
+  }
+});
+
+// Fungsi hapus proyek saat ikon tempat sampah diklik
+async function deleteProject(id) {
+  const pin = prompt("Masukkan PIN Admin untuk menghapus proyek ini:");
+  if (!pin) return;
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_project_with_pin`, {
+      method: "POST",
+      headers: SUPABASE_HEADERS,
+      body: JSON.stringify({ p_pin: pin, p_id: id })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json();
+      throw new Error(errData.message || "PIN Admin salah!");
+    }
+    await loadProjects();
+  } catch (err) {
+    alert(`Gagal menghapus: ${err.message}`);
+  }
 }
 
 
@@ -185,4 +304,4 @@ document.getElementById("contactForm").addEventListener("submit", (e) => {
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 typeEffect();
 renderSkills();
-renderProjects();
+loadProjects();
