@@ -121,7 +121,6 @@ const SUPABASE_URL = "https://aganhndbucbzenyjalqi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iYE3xUJMji2oTWHgf-Tccw_PKFFGrUu";
 const SUPABASE_HEADERS = {
   apikey: SUPABASE_KEY,
-  Authorization: `Bearer ${SUPABASE_KEY}`,
   "Content-Type": "application/json"
 };
 
@@ -164,12 +163,13 @@ function renderProjectCards(list) {
 async function loadProjects() {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/projects?select=*&order=id.asc`, {
-      headers: SUPABASE_HEADERS
+      headers: { apikey: SUPABASE_KEY }
     });
-    if (!res.ok) throw new Error("Gagal memuat dari Supabase");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     renderProjectCards(data.length > 0 ? data : projectsData);
   } catch (err) {
+    console.error("Gagal memuat dari Supabase, memakai data lokal:", err);
     renderProjectCards(projectsData);
   }
 }
