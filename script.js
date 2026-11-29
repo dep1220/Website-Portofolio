@@ -119,25 +119,37 @@ filterButtons.forEach((btn) => {
 // ==========================================================================
 const SUPABASE_URL = "https://aganhndbucbzenyjalqi.supabase.co";
 const SUPABASE_KEY = "sb_publishable_iYE3xUJMji2oTWHgf-Tccw_PKFFGrUu";
-const SUPABASE_HEADERS = {
-  apikey: SUPABASE_KEY,
-  "Content-Type": "application/json"
-};
+const supabaseClient = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 const projectsContainer = document.getElementById("projectsContainer");
+const projectsCount = document.getElementById("projectsCount");
 
 function renderProjectCards(list) {
-  projectsContainer.innerHTML = list
-    .map(
-      (p) => `
+  if (!projectsContainer) return;
+
+  const limitAttr = projectsContainer.dataset.limit;
+  const isAllPage = limitAttr === "all";
+  const displayedList = limitAttr === "3" ? list.slice(0, 3) : list;
+
+  projectsContainer.innerHTML = displayedList
+    .map((p) => {
+      const techList = Array.isArray(p.tech)
+        ? p.tech
+        : typeof p.tech === "string"
+        ? p.tech.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+
+      return `
       <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between hover:-translate-y-1 transition relative group">
         <div>
           <div class="flex justify-between items-start gap-2 mb-3">
             <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-              ${p.tag}
+              ${p.tag || "Project"}
             </span>
             ${
-              p.id
+              isAllPage && p.id
                 ? `<button onclick="deleteProject(${p.id})" title="Hapus Proyek (Admin)" class="opacity-0 group-hover:opacity-100 text-xs text-slate-400 hover:text-red-500 transition">🗑️</button>`
                 : ""
             }
@@ -147,35 +159,49 @@ function renderProjectCards(list) {
         </div>
         <div>
           <div class="flex flex-wrap gap-1.5 mb-4">
-            ${(p.tech || []).map((t) => `<span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${t}</span>`).join("")}
+            ${techList.map((t) => `<span class="px-2 py-0.5 text-xs font-semibold rounded bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${t}</span>`).join("")}
           </div>
-          <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">
+          <a href="${p.link || "#"}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-blue-600 dark:text-blue-400 hover:underline">
             Lihat Detail &rarr;
           </a>
         </div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
-// Mengambil daftar proyek dari Supabase (fallback ke projectsData jika offline)
+// Mengambil daftar proyek dari Supabase (urutan terbaru di atas)
 async function loadProjects() {
+  if (!projectsContainer) return;
+
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/projects?select=*&order=id.asc`, {
-      headers: { apikey: SUPABASE_KEY }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    renderProjectCards(data.length > 0 ? data : projectsData);
+    if (!supabaseClient) throw new Error("SDK Supabase belum termuat");
+
+    const { data, error } = await supabaseClient
+      .from("projects")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) throw error;
+
+    const finalData = data && data.length > 0 ? data : projectsData;
+    renderProjectCards(finalData);
+
+    if (projectsCount) {
+      projectsCount.textContent = `Menampilkan seluruh proyek (${finalData.length} proyek).`;
+    }
   } catch (err) {
     console.error("Gagal memuat dari Supabase, memakai data lokal:", err);
     renderProjectCards(projectsData);
+    if (projectsCount) {
+      projectsCount.textContent = `Mode offline/lokal (${projectsData.length} proyek) — ${err.message || "Cek koneksi"}`;
+    }
   }
 }
 
 // ==========================================================================
-// 4B. MODAL FORM TAMBAH & HAPUS PROYEK (DENGAN PIN ADMIN)
+// 4B. MODAL FORM TAMBAH & HAPUS PROYEK (AKTIF DI HALAMAN PROJECTS.HTML)
 // ==========================================================================
 const projectModal = document.getElementById("projectModal");
 const openModalBtn = document.getElementById("openModalBtn");
@@ -183,81 +209,69 @@ const closeModalBtn = document.getElementById("closeModalBtn");
 const addProjectForm = document.getElementById("addProjectForm");
 const projStatus = document.getElementById("projStatus");
 
-openModalBtn.addEventListener("click", () => {
-  projectModal.classList.remove("hidden");
-  projectModal.classList.add("flex");
-});
+if (openModalBtn && projectModal && closeModalBtn && addProjectForm) {
+  openModalBtn.addEventListener("click", () => {
+    projectModal.classList.remove("hidden");
+    projectModal.classList.add("flex");
+  });
 
-closeModalBtn.addEventListener("click", () => {
-  projectModal.classList.add("hidden");
-  projectModal.classList.remove("flex");
-  projStatus.classList.add("hidden");
-});
+  closeModalBtn.addEventListener("click", () => {
+    projectModal.classList.add("hidden");
+    projectModal.classList.remove("flex");
+    projStatus.classList.add("hidden");
+  });
 
-addProjectForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const saveBtn = document.getElementById("saveProjBtn");
-  saveBtn.disabled = true;
-  saveBtn.textContent = "Menyimpan...";
-  projStatus.classList.remove("hidden");
-  projStatus.className = "text-xs font-semibold text-center text-blue-600";
-  projStatus.textContent = "Mengirim data ke Supabase...";
+  addProjectForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const saveBtn = document.getElementById("saveProjBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Menyimpan...";
+    projStatus.classList.remove("hidden");
+    projStatus.className = "text-xs font-semibold text-center text-blue-600";
+    projStatus.textContent = "Mengirim data ke Supabase...";
 
-  const payload = {
-    p_pin: document.getElementById("projPin").value,
-    p_title: document.getElementById("projTitle").value.trim(),
-    p_tag: document.getElementById("projTag").value.trim(),
-    p_description: document.getElementById("projDesc").value.trim(),
-    p_tech: document
-      .getElementById("projTech")
-      .value.split(",")
-      .map((s) => s.trim())
-      .filter(Boolean),
-    p_link: document.getElementById("projLink").value.trim()
-  };
+    const payload = {
+      p_pin: document.getElementById("projPin").value,
+      p_title: document.getElementById("projTitle").value.trim(),
+      p_tag: document.getElementById("projTag").value.trim(),
+      p_description: document.getElementById("projDesc").value.trim(),
+      p_tech: document
+        .getElementById("projTech")
+        .value.split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      p_link: document.getElementById("projLink").value.trim()
+    };
 
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/add_project_with_pin`, {
-      method: "POST",
-      headers: SUPABASE_HEADERS,
-      body: JSON.stringify(payload)
-    });
+    try {
+      const { error } = await supabaseClient.rpc("add_project_with_pin", payload);
+      if (error) throw error;
 
-    if (!res.ok) {
-      const errData = await res.json();
-      throw new Error(errData.message || "PIN salah atau gagal menyimpan");
+      projStatus.className = "text-xs font-semibold text-center text-green-600";
+      projStatus.textContent = "✅ Proyek berhasil ditambahkan!";
+      addProjectForm.reset();
+      await loadProjects();
+      setTimeout(() => closeModalBtn.click(), 900);
+    } catch (err) {
+      projStatus.className = "text-xs font-semibold text-center text-red-500";
+      projStatus.textContent = `❌ ${err.message || "PIN salah atau gagal menyimpan"}`;
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Simpan ke Database";
     }
+  });
+}
 
-    projStatus.className = "text-xs font-semibold text-center text-green-600";
-    projStatus.textContent = "✅ Proyek berhasil ditambahkan!";
-    addProjectForm.reset();
-    await loadProjects();
-    setTimeout(() => closeModalBtn.click(), 900);
-  } catch (err) {
-    projStatus.className = "text-xs font-semibold text-center text-red-500";
-    projStatus.textContent = `❌ ${err.message}`;
-  } finally {
-    saveBtn.disabled = false;
-    saveBtn.textContent = "Simpan ke Database";
-  }
-});
-
-// Fungsi hapus proyek saat ikon tempat sampah diklik
 async function deleteProject(id) {
   const pin = prompt("Masukkan PIN Admin untuk menghapus proyek ini:");
-  if (!pin) return;
+  if (!pin || !supabaseClient) return;
 
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/delete_project_with_pin`, {
-      method: "POST",
-      headers: SUPABASE_HEADERS,
-      body: JSON.stringify({ p_pin: pin, p_id: id })
+    const { error } = await supabaseClient.rpc("delete_project_with_pin", {
+      p_pin: pin,
+      p_id: id
     });
-
-    if (!res.ok) {
-      const errData = await res.json();
-      throw new Error(errData.message || "PIN Admin salah!");
-    }
+    if (error) throw error;
     await loadProjects();
   } catch (err) {
     alert(`Gagal menghapus: ${err.message}`);
@@ -266,42 +280,55 @@ async function deleteProject(id) {
 
 
 // ==========================================================================
-// 5. FITUR DARK MODE & MENU HP
+// 5. FITUR DARK MODE (TERSIMPAN ANTAR HALAMAN) & MENU HP
 // ==========================================================================
 const themeToggle = document.getElementById("themeToggle");
 const menuToggle = document.getElementById("menuToggle");
 const mobileMenu = document.getElementById("mobileMenu");
 
-// Toggle class 'dark' pada tag <html> sesuai aturan Tailwind CSS
-themeToggle.addEventListener("click", () => {
-  document.documentElement.classList.toggle("dark");
-  const isDark = document.documentElement.classList.contains("dark");
-  themeToggle.textContent = isDark ? "☀️" : "🌙";
-});
+if (localStorage.getItem("theme") === "dark") {
+  document.documentElement.classList.add("dark");
+  if (themeToggle) themeToggle.textContent = "☀️";
+}
 
-menuToggle.addEventListener("click", () => {
-  mobileMenu.classList.toggle("hidden");
-});
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    document.documentElement.classList.toggle("dark");
+    const isDark = document.documentElement.classList.contains("dark");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+    themeToggle.textContent = isDark ? "☀️" : "🌙";
+  });
+}
+
+if (menuToggle && mobileMenu) {
+  menuToggle.addEventListener("click", () => {
+    mobileMenu.classList.toggle("hidden");
+  });
+}
 
 
 // ==========================================================================
-// 6. FORM KONTAK KE WHATSAPP
+// 6. FORM KONTAK KE WHATSAPP (AKTIF DI INDEX.HTML)
 // ==========================================================================
-const NOMOR_WA_KAMU = "6281351239506"; // Ganti dengan nomor WA kamu
+const NOMOR_WA_KAMU = "6281351239506";
+const contactForm = document.getElementById("contactForm");
 
-document.getElementById("contactForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = document.getElementById("senderName").value.trim();
-  const msg = document.getElementById("senderMessage").value.trim();
-  const url = `https://wa.me/${NOMOR_WA_KAMU}?text=Halo Depro, saya *${name}*.%0A%0A${encodeURIComponent(msg)}`;
-  window.open(url, "_blank");
-});
+if (contactForm) {
+  contactForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("senderName").value.trim();
+    const msg = document.getElementById("senderMessage").value.trim();
+    const url = `https://wa.me/${NOMOR_WA_KAMU}?text=Halo Depro, saya *${name}*.%0A%0A${encodeURIComponent(msg)}`;
+    window.open(url, "_blank");
+  });
+}
 
 
 // ==========================================================================
 // 7. INISIALISASI SAAT HALAMAN DIMUAT
 // ==========================================================================
-document.getElementById("currentYear").textContent = new Date().getFullYear();
-typeEffect();
-renderSkills();
+const yearEl = document.getElementById("currentYear");
+if (yearEl) yearEl.textContent = new Date().getFullYear();
+if (typingElement) typeEffect();
+if (skillsContainer) renderSkills();
 loadProjects();
