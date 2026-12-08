@@ -63,12 +63,14 @@
             &larr; Kembali ke Beranda
           </a>
           <h1 class="text-3xl md:text-4xl font-extrabold">Semua Proyek Portofolio</h1>
-          <p id="projectsCount" class="text-slate-600 dark:text-slate-400 mt-1 text-sm">Memuat daftar proyek dari database...</p>
+          <p id="projectsCount" class="text-slate-600 dark:text-slate-400 mt-1 text-sm">Memuat daftar proyek...</p>
         </div>
 
-        <button id="openModalBtn" class="self-start md:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-sm">
-          + Tambah Proyek Baru
-        </button>
+        <a href="https://github.com/dep1220/Website-Portofolio/edit/main/projects.json" target="_blank" rel="noopener noreferrer"
+          class="self-start md:self-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-blue-600 hover:text-blue-600 transition shadow-sm"
+          title="Hanya pemilik akun GitHub dep1220 yang dapat menyimpan perubahan">
+          ⚙️ Kelola Data (GitHub)
+        </a>
       </div>
 
       <!-- data-limit="all" menandakan semua proyek ditampilkan tanpa batas -->
@@ -76,62 +78,11 @@
     </div>
   </main>
 
-  <!-- ================= MODAL TAMBAH PROYEK (ADMIN) ================= -->
-  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-xl">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-extrabold">Tambah Proyek Baru</h3>
-        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xl font-bold">&times;</button>
-      </div>
-
-      <form id="addProjectForm" class="space-y-3 text-sm">
-        <div>
-          <label class="block font-semibold mb-1">Judul Proyek</label>
-          <input type="text" id="projTitle" required placeholder="Contoh: Sistem Informasi Desa"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Kategori / Tag</label>
-          <input type="text" id="projTag" required placeholder="Contoh: Web Application / Machine Learning"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Tech Stack (Pisahkan dengan koma)</label>
-          <input type="text" id="projTech" required placeholder="Contoh: PHP, MySQL, Tailwind CSS"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Link GitHub / Demo</label>
-          <input type="url" id="projLink" required placeholder="https://github.com/dep1220/..."
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Deskripsi Singkat</label>
-          <textarea id="projDesc" rows="3" required placeholder="Jelaskan fungsi utama proyek ini..."
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600"></textarea>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">🔒 PIN Admin</label>
-          <input type="password" id="projPin" required placeholder="Masukkan PIN Admin Supabase"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-blue-600" />
-        </div>
-
-        <p id="projStatus" class="text-xs font-semibold text-center hidden"></p>
-
-        <button type="submit" id="saveProjBtn" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition">
-          Simpan ke Database
-        </button>
-      </form>
-    </div>
-  </div>
-
   <!-- ================= FOOTER ================= -->
   <footer class="py-6 text-center text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">
     &copy; <span id="currentYear"></span> Depro Winoto.
   </footer>
 
-  <!-- SDK Resmi Supabase v2 agar kompatibel penuh dengan key sb_publishable_ -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>

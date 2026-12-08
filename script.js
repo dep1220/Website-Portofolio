@@ -22,24 +22,31 @@ const skillsData = [
 
 const projectsData = [
   {
+    title: "Cafe Quality Control",
+    tag: "Web Application",
+    description: "Aplikasi demo awal pengelolaan dan pemantauan standar kualitas operasional kafe berbasis web dengan dashboard modern.",
+    tech: ["Python", "Django", "Django-unfold", "SQLite"],
+    link: "https://github.com/dep1220?tab=repositories"
+  },
+  {
     title: "Sistem Deteksi Indikasi Stres Multimodal Berbasis Web",
     tag: "AI & Web Application",
     description: "Aplikasi web untuk mendeteksi indikasi stres secara otomatis dengan menggabungkan analisis ekspresi wajah dan analisis teks menggunakan model IndoBERT serta klasifikasi XGBoost.",
-    tech: ["Python", "IndoBERT", "XGBoost", "HTML5/CSS3", "JavaScript"], // Tambahkan framework web & library deteksi wajah yang dipakai
+    tech: ["Python", "IndoBERT", "XGBoost", "HTML5/CSS3", "JavaScript"],
     link: "https://github.com/dep1220?tab=repositories"
   },
   {
     title: "Sistem Informasi BKPSDM Kabupaten Katingan",
     tag: "Web Application",
     description: "Pengembangan aplikasi web untuk mendukung layanan dan pengelolaan data kepegawaian pada Badan Kepegawaian dan Pengembangan Sumber Daya Manusia (BKPSDM) Kabupaten Katingan.",
-    tech: ["PHP", "MySQL", "Bootstrap", "JavaScript"], // Sesuaikan dengan tech stack asli di repo
+    tech: ["PHP", "MySQL", "Bootstrap", "JavaScript"],
     link: "https://bkpsdm.katingankab.go.id"
   },
   {
     title: "Sistem Informasi BPBD Kabupaten Katingan",
     tag: "Web Application",
     description: "Aplikasi berbasis web untuk mendukung pencatatan, informasi, dan pelaporan operasional pada Badan Penanggulangan Bencana Daerah (BPBD) Kabupaten Katingan.",
-    tech: ["PHP", "MySQL", "Bootstrap", "JavaScript"], // Sesuaikan dengan tech stack asli di repo
+    tech: ["PHP", "MySQL", "Bootstrap", "JavaScript"],
     link: "https://github.com/dep1220/BPBD-Katingan"
   }
 ];
@@ -115,14 +122,8 @@ filterButtons.forEach((btn) => {
 
 
 // ==========================================================================
-// 4. KONEKSI DATABASE SUPABASE & RENDER PROYEK ONLINE
+// 4. MEMUAT & RENDER PROYEK DARI FILE PROJECTS.JSON
 // ==========================================================================
-const SUPABASE_URL = "https://aganhndbucbzenyjalqi.supabase.co";
-const SUPABASE_KEY = "sb_publishable_iYE3xUJMji2oTWHgf-Tccw_PKFFGrUu";
-const supabaseClient = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-  : null;
-
 const projectsContainer = document.getElementById("projectsContainer");
 const projectsCount = document.getElementById("projectsCount");
 
@@ -130,7 +131,6 @@ function renderProjectCards(list) {
   if (!projectsContainer) return;
 
   const limitAttr = projectsContainer.dataset.limit;
-  const isAllPage = limitAttr === "all";
   const displayedList = limitAttr === "3" ? list.slice(0, 3) : list;
 
   projectsContainer.innerHTML = displayedList
@@ -142,18 +142,11 @@ function renderProjectCards(list) {
         : [];
 
       return `
-      <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between hover:-translate-y-1 transition relative group">
+      <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between hover:-translate-y-1 transition">
         <div>
-          <div class="flex justify-between items-start gap-2 mb-3">
-            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-              ${p.tag || "Project"}
-            </span>
-            ${
-              isAllPage && p.id
-                ? `<button onclick="deleteProject(${p.id})" title="Hapus Proyek (Admin)" class="opacity-0 group-hover:opacity-100 text-xs text-slate-400 hover:text-red-500 transition">🗑️</button>`
-                : ""
-            }
-          </div>
+          <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 mb-3">
+            ${p.tag || "Project"}
+          </span>
           <h3 class="text-lg font-bold mb-2">${p.title}</h3>
           <p class="text-slate-600 dark:text-slate-400 text-sm mb-4">${p.description}</p>
         </div>
@@ -171,110 +164,24 @@ function renderProjectCards(list) {
     .join("");
 }
 
-// Mengambil daftar proyek dari Supabase (urutan terbaru di atas)
 async function loadProjects() {
   if (!projectsContainer) return;
 
   try {
-    if (!supabaseClient) throw new Error("SDK Supabase belum termuat");
+    const res = await fetch("./projects.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const finalData = Array.isArray(data) && data.length > 0 ? data : projectsData;
 
-    const { data, error } = await supabaseClient
-      .from("projects")
-      .select("*")
-      .order("id", { ascending: false });
-
-    if (error) throw error;
-
-    const finalData = data && data.length > 0 ? data : projectsData;
     renderProjectCards(finalData);
-
     if (projectsCount) {
       projectsCount.textContent = `Menampilkan seluruh proyek (${finalData.length} proyek).`;
     }
   } catch (err) {
-    console.error("Gagal memuat dari Supabase, memakai data lokal:", err);
     renderProjectCards(projectsData);
     if (projectsCount) {
-      projectsCount.textContent = `Mode offline/lokal (${projectsData.length} proyek) — ${err.message || "Cek koneksi"}`;
+      projectsCount.textContent = `Menampilkan seluruh proyek (${projectsData.length} proyek).`;
     }
-  }
-}
-
-// ==========================================================================
-// 4B. MODAL FORM TAMBAH & HAPUS PROYEK (AKTIF DI HALAMAN PROJECTS.HTML)
-// ==========================================================================
-const projectModal = document.getElementById("projectModal");
-const openModalBtn = document.getElementById("openModalBtn");
-const closeModalBtn = document.getElementById("closeModalBtn");
-const addProjectForm = document.getElementById("addProjectForm");
-const projStatus = document.getElementById("projStatus");
-
-if (openModalBtn && projectModal && closeModalBtn && addProjectForm) {
-  openModalBtn.addEventListener("click", () => {
-    projectModal.classList.remove("hidden");
-    projectModal.classList.add("flex");
-  });
-
-  closeModalBtn.addEventListener("click", () => {
-    projectModal.classList.add("hidden");
-    projectModal.classList.remove("flex");
-    projStatus.classList.add("hidden");
-  });
-
-  addProjectForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const saveBtn = document.getElementById("saveProjBtn");
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Menyimpan...";
-    projStatus.classList.remove("hidden");
-    projStatus.className = "text-xs font-semibold text-center text-blue-600";
-    projStatus.textContent = "Mengirim data ke Supabase...";
-
-    const payload = {
-      p_pin: document.getElementById("projPin").value,
-      p_title: document.getElementById("projTitle").value.trim(),
-      p_tag: document.getElementById("projTag").value.trim(),
-      p_description: document.getElementById("projDesc").value.trim(),
-      p_tech: document
-        .getElementById("projTech")
-        .value.split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      p_link: document.getElementById("projLink").value.trim()
-    };
-
-    try {
-      const { error } = await supabaseClient.rpc("add_project_with_pin", payload);
-      if (error) throw error;
-
-      projStatus.className = "text-xs font-semibold text-center text-green-600";
-      projStatus.textContent = "✅ Proyek berhasil ditambahkan!";
-      addProjectForm.reset();
-      await loadProjects();
-      setTimeout(() => closeModalBtn.click(), 900);
-    } catch (err) {
-      projStatus.className = "text-xs font-semibold text-center text-red-500";
-      projStatus.textContent = `❌ ${err.message || "PIN salah atau gagal menyimpan"}`;
-    } finally {
-      saveBtn.disabled = false;
-      saveBtn.textContent = "Simpan ke Database";
-    }
-  });
-}
-
-async function deleteProject(id) {
-  const pin = prompt("Masukkan PIN Admin untuk menghapus proyek ini:");
-  if (!pin || !supabaseClient) return;
-
-  try {
-    const { error } = await supabaseClient.rpc("delete_project_with_pin", {
-      p_pin: pin,
-      p_id: id
-    });
-    if (error) throw error;
-    await loadProjects();
-  } catch (err) {
-    alert(`Gagal menghapus: ${err.message}`);
   }
 }
 

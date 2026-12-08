@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Cafe Quality Control",
+    "tag": "Web Application",
+    "description": "Aplikasi demo awal pengelolaan dan pemantauan standar kualitas operasional kafe berbasis web dengan dashboard modern.",
+    "tech": ["Python", "Django", "Django-unfold", "SQLite"],
+    "link": "https://github.com/dep1220?tab=repositories"
+  },
+  {
+    "title": "Sistem Deteksi Indikasi Stres Multimodal Berbasis Web",
+    "tag": "AI & Web Application",
+    "description": "Aplikasi web untuk mendeteksi indikasi stres secara otomatis dengan menggabungkan analisis ekspresi wajah dan analisis teks menggunakan model IndoBERT serta klasifikasi XGBoost.",
+    "tech": ["Python", "IndoBERT", "XGBoost", "HTML5/CSS3", "JavaScript"],
+    "link": "https://github.com/dep1220?tab=repositories"
+  },
+  {
+    "title": "Sistem Informasi BKPSDM Kabupaten Katingan",
+    "tag": "Web Application",
+    "description": "Pengembangan aplikasi web untuk mendukung layanan dan pengelolaan data kepegawaian pada Badan Kepegawaian dan Pengembangan Sumber Daya Manusia (BKPSDM) Kabupaten Katingan.",
+    "tech": ["PHP", "MySQL", "Bootstrap", "JavaScript"],
+    "link": "https://bkpsdm.katingankab.go.id"
+  },
+  {
+    "title": "Sistem Informasi BPBD Kabupaten Katingan",
+    "tag": "Web Application",
+    "description": "Aplikasi berbasis web untuk mendukung pencatatan, informasi, dan pelaporan operasional pada Badan Penanggulangan Bencana Daerah (BPBD) Kabupaten Katingan.",
+    "tech": ["PHP", "MySQL", "Bootstrap", "JavaScript"],
+    "link": "https://bpbd.katingankab.go.id/"
+  }
+]
